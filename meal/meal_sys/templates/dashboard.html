@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(255, 255, 255, 0.3);
+        --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        --accent-color: #6366f1;
+    }
+
+    body {
+        background: radial-gradient(circle at top left, #f3f4f6, #e5e7eb);
+        background-attachment: fixed;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #1f2937;
+    }
+
+    /* Floating Background Shapes for Depth */
+    .bg-blob {
+        position: fixed;
+        width: 300px;
+        height: 300px;
+        background: var(--primary-gradient);
+        filter: blur(80px);
+        opacity: 0.15;
+        z-index: -1;
+        border-radius: 50%;
+    }
+
+    /* Main Container Glass Effect */
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Top Summary Cards with Vivid Gradients */
+    .stat-card-v2 {
+        border: none;
+        border-radius: 20px;
+        color: white;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card-v2:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+    }
+
+    .stat-card-v2::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: rgba(255,255,255,0.1);
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
+
+    /* Glowing Buttons */
+    .btn-glow {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+        color: white;
+        filter: brightness(1.1);
+    }
+
+    /* Table Styling */
+    .custom-table {
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+
+    .custom-table tr {
+        background: rgba(255,255,255,0.5);
+        transition: all 0.2s ease;
+    }
+
+    .custom-table tr:hover {
+        transform: scale(1.01);
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="bg-blob" style="top: -100px; right: -50px;"></div>
+<div class="bg-blob" style="bottom: -100px; left: -50px; background: #3b82f6;"></div>
+
+<div class="container py-5">
+    
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-7">
+            <h1 class="fw-700 display-5 text-gradient" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Mess Hub
+            </h1>
+            <p class="text-secondary fs-5">Simplify your meal management with style.</p>
+        </div>
+        <div class="col-md-5 text-md-end">
+            <div class="glass-card d-inline-block px-4 py-2">
+                <span class="text-muted small d-block">Current Status</span>
+                <span class="fw-bold text-success">● System Online</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card-v2 p-4 h-100" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                <small class="opacity-75">Today's Date</small>
+                <h3 class="fw-bold mt-1 mb-0">{{ today_meal.date }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-v2 p-4 h-100" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <small class="opacity-75">Breakfast Attendance</small>
+                <h3 class="fw-bold mt-1 mb-0">{{ breakfast_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-v2 p-4 h-100" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <small class="opacity-75">Lunch Attendance</small>
+                <h3 class="fw-bold mt-1 mb-0">{{ lunch_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card-v2 p-4 h-100" style="background: linear-gradient(135deg, #6b7280, #374151);">
+                <small class="opacity-75">Dinner Attendance</small>
+                <h3 class="fw-bold mt-1 mb-0">{{ dinner_count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between mb-4">
+                    <h4 class="fw-bold">Today's Menu</h4>
+                    <span class="text-primary"><i class="bi bi-clock-history"></i> Daily Update</span>
+                </div>
+
+                {% if today_meal %}
+                <div class="meal-item p-3 mb-3 border-start border-4 border-primary rounded-end" style="background: rgba(99, 102, 241, 0.05);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">🍳 Breakfast</span>
+                    </div>
+                    <p class="text-muted small mt-1 mb-0">{{ today_meal.breakfast }}</p>
+                </div>
+
+                <div class="meal-item p-3 mb-3 border-start border-4 border-success rounded-end" style="background: rgba(16, 185, 129, 0.05);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">🍽 Lunch</span>
+                    </div>
+                    <p class="text-muted small mt-1 mb-0">{{ today_meal.lunch }}</p>
+                </div>
+
+                <div class="meal-item p-3 mb-4 border-start border-4 border-warning rounded-end" style="background: rgba(245, 158, 11, 0.05);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">🍲 Dinner</span>
+                    </div>
+                    <p class="text-muted small mt-1 mb-0">{{ today_meal.dinner }}</p>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No meal data available for today.</p>
+                </div>
+                {% endif %}
+
+                <a href="{% url 'manage_meal' %}" class="btn btn-glow w-100 mt-auto">Manage Meals</a>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between mb-4">
+                    <h4 class="fw-bold">Live Availability</h4>
+                    <a href="{% url 'mark_student' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Update Records</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table custom-table table-borderless align-middle">
+                        <thead>
+                            <tr class="text-muted small text-uppercase">
+                                <th>Student</th>
+                                <th class="text-center">Breakfast</th>
+                                <th class="text-center">Lunch</th>
+                                <th class="text-center">Dinner</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in availabilities %}
+                            <tr>
+                                <td class="fw-600">{{ a.user.username }}</td>
+                                <td class="text-center">
+                                    {% if a.breakfast %}<span class="badge bg-success-subtle text-success badge-status">Attending</span>{% else %}<span class="badge bg-danger-subtle text-danger badge-status">Absent</span>{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if a.lunch %}<span class="badge bg-success-subtle text-success badge-status">Attending</span>{% else %}<span class="badge bg-danger-subtle text-danger badge-status">Absent</span>{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if a.dinner %}<span class="badge bg-success-subtle text-success badge-status">Attending</span>{% else %}<span class="badge bg-danger-subtle text-danger badge-status">Absent</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
